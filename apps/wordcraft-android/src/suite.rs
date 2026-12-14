@@ -26,6 +26,15 @@ use crate::shell::Shell;
 
 /// The suite's name, as the launcher shows it.
 pub const SUITE_NAME: &str = "WorkSuite";
+/// When built as a standalone single-app APK, locks the suite to that app.
+#[cfg(feature = "single-writer")]
+pub const LOCKED_APP: Option<AppKind> = Some(AppKind::Writer);
+#[cfg(feature = "single-slides")]
+pub const LOCKED_APP: Option<AppKind> = Some(AppKind::Slides);
+#[cfg(feature = "single-sheets")]
+pub const LOCKED_APP: Option<AppKind> = Some(AppKind::Sheets);
+#[cfg(not(any(feature = "single-writer", feature = "single-slides", feature = "single-sheets")))]
+pub const LOCKED_APP: Option<AppKind> = None;
 /// Who made the suite, on its home screen.
 pub const CREDIT: &str = "Made by Md Hafijur Rahman";
 /// The app's version (the APK's), on its home screen.
@@ -406,6 +415,7 @@ impl Suite {
 
     /// Show `app` (`None`: the home screen), creating it the first time.
     pub fn switch(&mut self, ctx: &egui::Context, app: Option<AppKind>) {
+        let app = LOCKED_APP.or(app);
         if app == self.active {
             return;
         }
@@ -703,6 +713,7 @@ impl Suite {
                     });
                 }
             }
+            Some(_) if LOCKED_APP.is_some() => self.leave = true,
             Some(_) => self.switch(ctx, None),
         }
     }
@@ -765,6 +776,13 @@ impl Suite {
 
     fn frame(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        if self.active.is_none()
+            && let Some(locked) = LOCKED_APP
+        {
+            self.switch(&ctx, Some(locked));
+            egui::CentralPanel::default().show(ui, |_| {});
+            return;
+        }
         let Some(active) = self.active else {
             let pal = Palette::home(ctx.theme() == egui::Theme::Dark);
             self.paint_chrome(&ctx, pal.bg, pal.dark);
@@ -1342,37 +1360,46 @@ fn suite_bar(ui: &mut egui::Ui, active: AppKind, pal: &Palette, collapsed: bool)
         let full = ui.max_rect();
         ui.painter().line_segment([full.left_bottom(), full.right_bottom()], Stroke::new(1.0, pal.line));
         let y = full.center().y;
-        let home = Rect::from_center_size(pos2(full.min.x + 28.0, y), vec2(40.0, 34.0));
-        let resp = ui.interact(home, egui::Id::unique("suite_home"), Sense::click());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, SUITE_NAME));
-        if resp.hovered() || resp.is_pointer_button_down_on() {
-            ui.painter().rect_filled(home, 10.0, pal.line);
-        }
-        paint_home(ui.painter(), Rect::from_center_size(home.center(), vec2(20.0, 20.0)), pal.text);
-        if resp.clicked() {
-            go = Some(BarAction::Go(None));
-        }
-        ui.painter().line_segment([pos2(home.max.x + 8.0, y - 11.0), pos2(home.max.x + 8.0, y + 11.0)], Stroke::new(1.0, pal.line));
-        let mut x = home.max.x + 16.0;
+        let mut x = full.min.x + 12.0;
         let font = egui::FontId::proportional(14.5);
-        for kind in AppKind::ALL {
-            let selected = kind == active;
-            let ink = if selected { pal.text } else { pal.dim };
-            let galley = ui.painter().layout_no_wrap(kind.label().to_string(), font.clone(), ink);
-            let r = Rect::from_min_size(pos2(x, y - 17.0), vec2(galley.size().x + 46.0, 34.0));
-            let resp = ui.interact(r, egui::Id::unique(("suite_app", kind.label())), Sense::click());
-            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, kind.label()));
-            if selected {
-                ui.painter().rect_filled(r, 17.0, kind.color().gamma_multiply(if pal.dark { 0.32 } else { 0.13 }));
-            } else if resp.hovered() || resp.is_pointer_button_down_on() {
-                ui.painter().rect_filled(r, 17.0, pal.line);
+        if LOCKED_APP.is_none() {
+            let home = Rect::from_center_size(pos2(full.min.x + 28.0, y), vec2(40.0, 34.0));
+            let resp = ui.interact(home, egui::Id::unique("suite_home"), Sense::click());
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, SUITE_NAME));
+            if resp.hovered() || resp.is_pointer_button_down_on() {
+                ui.painter().rect_filled(home, 10.0, pal.line);
             }
-            paint_app_icon(ui.painter(), Rect::from_min_size(pos2(r.min.x + 10.0, y - 9.0), vec2(18.0, 18.0)), kind);
-            ui.painter().galley(pos2(r.min.x + 36.0, y - galley.size().y / 2.0), galley, ink);
-            if resp.clicked() && !selected {
-                go = Some(BarAction::Go(Some(kind)));
+            paint_home(ui.painter(), Rect::from_center_size(home.center(), vec2(20.0, 20.0)), pal.text);
+            if resp.clicked() {
+                go = Some(BarAction::Go(None));
             }
-            x = r.max.x + 6.0;
+            ui.painter().line_segment([pos2(home.max.x + 8.0, y - 11.0), pos2(home.max.x + 8.0, y + 11.0)], Stroke::new(1.0, pal.line));
+            x = home.max.x + 16.0;
+            for kind in AppKind::ALL {
+                let selected = kind == active;
+                let ink = if selected { pal.text } else { pal.dim };
+                let galley = ui.painter().layout_no_wrap(kind.label().to_string(), font.clone(), ink);
+                let r = Rect::from_min_size(pos2(x, y - 17.0), vec2(galley.size().x + 46.0, 34.0));
+                let resp = ui.interact(r, egui::Id::unique(("suite_app", kind.label())), Sense::click());
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, kind.label()));
+                if selected {
+                    ui.painter().rect_filled(r, 17.0, kind.color().gamma_multiply(if pal.dark { 0.32 } else { 0.13 }));
+                } else if resp.hovered() || resp.is_pointer_button_down_on() {
+                    ui.painter().rect_filled(r, 17.0, pal.line);
+                }
+                paint_app_icon(ui.painter(), Rect::from_min_size(pos2(r.min.x + 10.0, y - 9.0), vec2(18.0, 18.0)), kind);
+                ui.painter().galley(pos2(r.min.x + 36.0, y - galley.size().y / 2.0), galley, ink);
+                if resp.clicked() && !selected {
+                    go = Some(BarAction::Go(Some(kind)));
+                }
+                x = r.max.x + 6.0;
+            }
+        } else {
+            let galley = ui.painter().layout_no_wrap(active.label().to_string(), font, pal.text);
+            let galley_size = galley.size();
+            paint_app_icon(ui.painter(), Rect::from_min_size(pos2(x, y - 9.0), vec2(18.0, 18.0)), active);
+            ui.painter().galley(pos2(x + 26.0, y - galley_size.y / 2.0), galley, pal.text);
+            x += galley_size.x + 36.0;
         }
         // Hide ribbon / Show ribbon, at the far end (labelled when there is room).
         let label = if collapsed { "Show ribbon" } else { "Hide ribbon" };

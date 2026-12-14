@@ -83,14 +83,16 @@ jobs:
         run: |
           # The build-tools installed above, not whichever the runner image has newest.
           apksigner="$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          out="$("$apksigner" verify --print-certs dist/release/*.apk 2>&1)" || true
-          got="$(printf '%s\n' "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
-          echo "certificate: $got"
-          if [ "$got" != "$RELEASE_CERT" ]; then
-            printf '%s\n' "$out"
-            echo "::error::The APK is not signed with WorkSuite's release certificate."
-            exit 1
-          fi
+          for apk in dist/release/*.apk; do
+            out="$("$apksigner" verify --print-certs "$apk" 2>&1)" || true
+            got="$(printf '%s\n' "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+            echo "$apk certificate: $got"
+            if [ "$got" != "$RELEASE_CERT" ]; then
+              printf '%s\n' "$out"
+              echo "::error::$apk is not signed with the release certificate."
+              exit 1
+            fi
+          done
       - name: Checksum and tag
         run: |
           cd dist/release && sha256sum -- *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
@@ -106,7 +108,7 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
-          name: WorkSuite ${{ env.TAG }}
+          name: Office Suite Android ${{ env.TAG }}
           body_path: packaging/android/release-notes.md
           prerelease: true
           files: |

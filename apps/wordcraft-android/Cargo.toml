@@ -22,6 +22,13 @@ type_complexity = "allow"
 # `cdylib` is the libwordcraft_android.so the APK loads; `rlib` keeps host builds and tests working.
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = []
+# Standalone single-app APK modes (one per flavor in packaging/android).
+single-writer = []
+single-slides = []
+single-sheets = []
+
 [dependencies]
 wordcraft-engine = { workspace = true }
 wordcraft-ui-egui = { workspace = true }

@@ -12,13 +12,29 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "io.github.hafijbge.worksuite"
+        applicationId "io.github.hafijbge.officesuite"
         // Android 8: wgpu's Vulkan and OpenGL ES 3 back ends, and `android-activity`.
         minSdk 26
         // 34, not 35: Android 15 draws apps edge to edge under the status bar when they target 35.
         targetSdk 34
         versionCode Math.max(1, wordcraftVersionCode)
         versionName wordcraftVersion
+    }
+
+    flavorDimensions "app"
+    productFlavors {
+        writer {
+            dimension "app"
+            applicationId "io.github.hafijbge.officesuite.writer"
+        }
+        slides {
+            dimension "app"
+            applicationId "io.github.hafijbge.officesuite.slides"
+        }
+        sheets {
+            dimension "app"
+            applicationId "io.github.hafijbge.officesuite.sheets"
+        }
     }
 
     // build.sh puts the Rust library (lib/<abi>/libwordcraft_android.so) here.
