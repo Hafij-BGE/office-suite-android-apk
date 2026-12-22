@@ -30,11 +30,11 @@ use face::{BUNDLED, FontBytes};
 pub use face::{
     FALLBACK_FAMILY, FaceRef, FontFace, INTER_MEDIUM, INTER_REGULAR, INTER_SEMIBOLD, JETBRAINS_MONO_REGULAR, SOURCE_SANS_REGULAR, bundled,
 };
+#[cfg(test)]
+use fallback_data::{Coverage, RUN_FALLBACK_CACHE_CHARS, SYS_FALLBACK_MAX_FILE, file_coverage, ranges_hold};
 #[cfg(not(target_arch = "wasm32"))]
 use fallback_data::{CoverageIndex, SysFallback};
 use fallback_data::{FallbackCache, RunFallbackCache};
-#[cfg(test)]
-use fallback_data::{RUN_FALLBACK_CACHE_CHARS, coverage_ranges, ranges_hold};
 #[cfg(not(target_arch = "wasm32"))]
 use names::CatalogEntry;
 pub(crate) use names::face_names;

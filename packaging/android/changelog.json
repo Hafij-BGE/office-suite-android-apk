@@ -1,0 +1,49 @@
+[
+  {
+    "version": "0.9.12",
+    "date": "2026-12-23",
+    "changes": [
+      { "kind": "new", "text": "Writer, Slides and Sheets are now three separate apps, each with its own icon. Install only the ones you use." },
+      { "kind": "new", "text": "What's new: this list opens once after an update, and any time from the menu." },
+      { "kind": "new", "app": "writer", "text": "Text boxes inside a group can be edited." },
+      { "kind": "new", "app": "writer", "text": "Markdown files can be edited as source text beside the page view." },
+      { "kind": "improved", "app": "writer", "text": "OpenDocument files keep more of their look: table and row backgrounds, picture sizes, page-anchored frames and column widths." },
+      { "kind": "improved", "app": "writer", "text": "Line numbers appear beside every column and keep their Word formatting." },
+      { "kind": "fixed", "app": "writer", "text": "In older .doc files, the first line no longer starts too low under a header." },
+      { "kind": "improved", "app": "slides", "text": "Chart legends keep their own text size, weight and colours, including each slice of a pie chart." },
+      { "kind": "fixed", "app": "slides", "text": "Shapes copied from a group paste where they were drawn, and nested groups can be ungrouped." },
+      { "kind": "fixed", "app": "slides", "text": "Decrease Font Size goes down one size at a time from any size." },
+      { "kind": "fixed", "app": "slides", "text": "Hanging indents and tab stops line up as in PowerPoint." },
+      { "kind": "new", "app": "sheets", "text": "Insert WordArt in a sheet." },
+      { "kind": "improved", "app": "sheets", "text": "Better charts, PivotTable refresh, filters, CSV import and printing to PDF." },
+      { "kind": "improved", "app": "sheets", "text": "Bold and italic show even for fonts that have no bold or italic style of their own." },
+      { "kind": "fixed", "app": "sheets", "text": "Enter, Tab and Shift with the arrow keys no longer get stuck on a merged cell." }
+    ]
+  },
+  {
+    "version": "0.9.11",
+    "date": "2026-11-21",
+    "changes": [
+      { "kind": "new", "text": "A phone layout: a slim top bar and a floating tool bar with Format, Paragraph and Picture, so the page gets more room." },
+      { "kind": "new", "text": "Simple view uses the phone layout on a tablet, and Hide ribbon makes room for the page." },
+      { "kind": "new", "app": "writer", "text": "Read fits the page to the screen. Web wraps the text, and Smaller and Bigger change its size." },
+      { "kind": "improved", "text": "The document you had open opens again after the app was closed." },
+      { "kind": "improved", "text": "The app starts faster, and fonts you add are kept after a restart." }
+    ]
+  },
+  {
+    "version": "0.9.10",
+    "date": "2026-11-10",
+    "changes": [
+      { "kind": "improved", "text": "Better layout and compatibility with Word, PowerPoint and Excel files." },
+      { "kind": "improved", "text": "Faster editing in large files." }
+    ]
+  },
+  {
+    "version": "0.9.9",
+    "date": "2026-11-01",
+    "changes": [
+      { "kind": "improved", "text": "The app is about 2 MB smaller. Nothing looks different." }
+    ]
+  }
+]

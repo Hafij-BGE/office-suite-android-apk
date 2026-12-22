@@ -49,6 +49,8 @@ pub enum Act {
     Switch(AppKind),
     /// A tablet showing the phone layout: back to the tablet's own layout.
     TabletLayout,
+    /// The list of what changed in the last releases.
+    WhatsNew,
     /// Run one of the app's commands.
     Cmd(&'static str, serde_json::Value),
 }
@@ -184,15 +186,20 @@ impl PhoneUi {
             rows.push(("Find".into(), Act::Find, false));
         }
         rows.push(("Advanced ribbon".into(), Act::Ribbon, self.advanced));
+        // A single-app build has no other app and no home screen to go to.
+        let single = crate::suite::LOCKED_APP.is_some();
         for kind in AppKind::ALL {
-            if kind != info.kind {
+            if kind != info.kind && !single {
                 rows.push((format!("Switch to {}", kind.label()), Act::Switch(kind), false));
             }
         }
         if info.tablet {
             rows.push(("Tablet layout (full ribbon)".into(), Act::TabletLayout, false));
         }
-        rows.push(("WorkSuite home".into(), Act::Home, false));
+        rows.push(("What's new".into(), Act::WhatsNew, false));
+        if !single {
+            rows.push(("WorkSuite home".into(), Act::Home, false));
+        }
         let width = 248.0;
         let pos = pos2((anchor.max.x - width).max(8.0), anchor.max.y + 4.0);
         let area = egui::Area::new(egui::Id::unique("phone_menu_popup")).order(egui::Order::Foreground).fixed_pos(pos).show(ctx, |ui| {

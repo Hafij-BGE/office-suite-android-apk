@@ -3,6 +3,25 @@ WorkSuite, made by Md Hafijur Rahman: a free, open-source office suite for Andro
 
 **Preview:** expect rough edges, and please report what you find in an issue.
 
+## New in 0.9.12: three apps, What's new, and updated Writer, Slides and Sheets
+
+- Writer, Slides and Sheets are now three separate apps, each with its own icon. Install only the ones you use.
+- What's new: this list opens once after an update, and any time from the menu.
+- **Writer:** Text boxes inside a group can be edited.
+- **Writer:** Markdown files can be edited as source text beside the page view.
+- **Writer:** OpenDocument files keep more of their look: table and row backgrounds, picture sizes, page-anchored frames and column widths.
+- **Writer:** Line numbers appear beside every column and keep their Word formatting.
+- **Writer:** In older .doc files, the first line no longer starts too low under a header.
+- **Slides:** Chart legends keep their own text size, weight and colours, including each slice of a pie chart.
+- **Slides:** Shapes copied from a group paste where they were drawn, and nested groups can be ungrouped.
+- **Slides:** Decrease Font Size goes down one size at a time from any size.
+- **Slides:** Hanging indents and tab stops line up as in PowerPoint.
+- **Sheets:** Insert WordArt in a sheet.
+- **Sheets:** Better charts, PivotTable refresh, filters, CSV import and printing to PDF.
+- **Sheets:** Bold and italic show even for fonts that have no bold or italic style of their own.
+- **Sheets:** Enter, Tab and Shift with the arrow keys no longer get stuck on a merged cell.
+- Built on upstream WordCraft 0.19.1, DeckCraft 0.20.0 and GridCraft 0.20.0.
+
 ## New in 0.9.11: a phone layout
 
 - On a phone (portrait or landscape) the top bar is slim: Back, the document's name, Undo, Redo

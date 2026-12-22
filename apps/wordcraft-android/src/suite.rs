@@ -250,6 +250,8 @@ pub struct Suite {
     /// A tablet uses the phone layout too (the suite bar's Simple view; the phone menu's Tablet
     /// layout turns it off). Kept as a file in the settings folder while on.
     simple_on_tablet: bool,
+    /// What changed in the last releases (src/whatsnew.rs).
+    pub whatsnew: crate::whatsnew::WhatsNew,
 }
 
 /// The process-wide font database is built (bundled fonts, then the user's own) on a thread of
@@ -286,6 +288,7 @@ impl Suite {
     pub fn new(picker: Rc<Picker>, paths: SuitePaths) -> Suite {
         let fontbar_off = paths.writer_prefs.as_ref().and_then(|p| p.parent()).map(|d| d.join("font-notice-off"));
         let simple_file = Self::simple_file_of(&paths);
+        let seen_file = paths.writer_prefs.as_ref().and_then(|p| p.parent()).map(|d| d.join("whatsnew.json"));
         Suite {
             active: None,
             settling: false,
@@ -311,6 +314,7 @@ impl Suite {
             resumed: false,
             resume_written: None,
             simple_on_tablet: simple_file.as_ref().is_some_and(|f| f.exists()),
+            whatsnew: crate::whatsnew::WhatsNew::new(seen_file, VERSION.trim()),
         }
     }
 
@@ -700,6 +704,10 @@ impl Suite {
     /// slide show); with nothing open it goes to the suite's home screen, and from there it sends
     /// the app to the background.
     fn back(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if self.whatsnew.open {
+            self.whatsnew.open = false;
+            return;
+        }
         match self.active {
             None => self.leave = true,
             Some(kind) if self.back_closes(ctx, kind) => {
@@ -745,7 +753,7 @@ impl Suite {
             Some(AppKind::Writer) => {
                 let tapped = self.writer.as_mut().is_some_and(|w| w.logic(ctx));
                 // Reading: a tap on the page selects or follows a link, but brings no keyboard.
-                std::mem::take(&mut self.want_keyboard) || (tapped && !self.phone.reading)
+                std::mem::take(&mut self.want_keyboard) || (tapped && !self.phone.reading && !self.whatsnew.open)
             }
             Some(AppKind::Slides) => {
                 if let Some(s) = &mut self.slides {
@@ -787,6 +795,7 @@ impl Suite {
             let pal = Palette::home(ctx.theme() == egui::Theme::Dark);
             self.paint_chrome(&ctx, pal.bg, pal.dark);
             self.home(ui);
+            self.whatsnew.ui(&ctx, LOCKED_APP, pal.accent, pal.dark);
             return;
         };
         // The bar follows the app's own light or dark look.
@@ -816,6 +825,7 @@ impl Suite {
                     return;
                 }
                 Some(BarAction::ToggleRibbon) => self.toggle_ribbon(active),
+                Some(BarAction::WhatsNew) => self.whatsnew.show_now(),
                 Some(BarAction::Simple) => {
                     self.set_simple_on_tablet(true);
                     egui::CentralPanel::default().show(ui, |_| {});
@@ -862,6 +872,7 @@ impl Suite {
                 self.act(&ctx, active, act);
             }
         }
+        self.whatsnew.ui(&ctx, LOCKED_APP, active.color(), bar.dark);
     }
 
     /// Which of the active app's own bars show: on a phone the suite draws its own instead of
@@ -947,6 +958,7 @@ impl Suite {
             Act::Switch(kind) => self.switch(ctx, Some(kind)),
             Act::Ribbon => self.phone.advanced = !self.phone.advanced,
             Act::TabletLayout => self.set_simple_on_tablet(false),
+            Act::WhatsNew => self.whatsnew.show_now(),
             Act::Undo => run(self, "edit.undo", json!({})),
             Act::Redo => run(self, "edit.redo", json!({})),
             Act::Save => run(self, "file.save", json!({})),
@@ -1186,6 +1198,10 @@ impl Suite {
                             )
                             .wrap(),
                         );
+                        ui.add_space(6.0);
+                        if ui.link(egui::RichText::new("What's new").font(font(13.5))).clicked() {
+                            self.whatsnew.show_now();
+                        }
                         ui.add_space(28.0);
                     });
                 });
@@ -1350,6 +1366,8 @@ enum BarAction {
     ToggleRibbon,
     /// Use the phone layout (top bar and floating tool bar) on this tablet.
     Simple,
+    /// The list of what changed in the last releases.
+    WhatsNew,
 }
 
 /// The bar above the app (tablet and wider): Home, the three apps, and Hide ribbon. Returns what
@@ -1445,6 +1463,29 @@ fn suite_bar(ui: &mut egui::Ui, active: AppKind, pal: &Palette, collapsed: bool)
                 }
                 if resp.clicked() {
                     go = Some(BarAction::Simple);
+                }
+                // What's new: an "i" in a circle, labelled when there is room.
+                let label = "What's new";
+                let galley = ui.painter().layout_no_wrap(label.to_string(), egui::FontId::proportional(13.5), pal.dim);
+                let labelled = s_rect.min.x - x > galley.size().x + 60.0;
+                let w = if labelled { galley.size().x + 40.0 } else { 36.0 };
+                let n_rect = Rect::from_min_size(pos2(s_rect.min.x - 6.0 - w, y - 17.0), vec2(w, 34.0));
+                if n_rect.min.x > x {
+                    let resp = ui.interact(n_rect, egui::Id::unique("suite_whats_new"), Sense::click());
+                    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+                    if resp.hovered() || resp.is_pointer_button_down_on() {
+                        ui.painter().rect_filled(n_rect, 17.0, pal.line);
+                    }
+                    let c = pos2(n_rect.min.x + 18.0, y);
+                    ui.painter().circle_stroke(c, 7.5, Stroke::new(1.6, pal.text));
+                    ui.painter().circle_filled(c - vec2(0.0, 3.2), 1.1, pal.text);
+                    ui.painter().line_segment([c - vec2(0.0, 0.6), c + vec2(0.0, 3.8)], Stroke::new(1.6, pal.text));
+                    if labelled {
+                        ui.painter().galley(pos2(n_rect.min.x + 32.0, y - galley.size().y / 2.0), galley, pal.text);
+                    }
+                    if resp.clicked() {
+                        go = Some(BarAction::WhatsNew);
+                    }
                 }
             }
         }
