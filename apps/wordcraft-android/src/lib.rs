@@ -26,3 +26,4 @@ pub mod phone;
 mod saf;
 pub mod shell;
 pub mod suite;
+pub mod whatsnew;

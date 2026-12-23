@@ -561,7 +561,10 @@ pub fn bind_faces(fonts: &mut egui::FontDefinitions, family: &str, faces: &[Face
     let mut bound: Vec<String> = Vec::new();
     for (bold, italic) in [(false, false), (true, false), (false, true), (true, true)] {
         let Some(primary) = pick_face(faces, bold, italic) else { continue };
+        let role = role_key(family, bold, italic);
         let mut chain: Vec<String> = Vec::new();
+        // The face the role's text is actually drawn in: the first one whose file could be read.
+        let mut drawn: Option<&Face> = None;
         for face in [Some(primary), pick_face(faces, false, false)] {
             let Some(face) = face else { continue };
             let key = face_key(face);
@@ -575,12 +578,15 @@ pub fn bind_faces(fonts: &mut egui::FontDefinitions, family: &str, faces: &[Face
                 fonts.font_data.insert(key.clone(), std::sync::Arc::new(fd));
             }
             chain.push(key);
+            drawn.get_or_insert(face);
         }
-        if chain.is_empty() {
-            continue;
-        }
+        let Some(drawn) = drawn else { continue };
+        // Imitate what the drawn face lacks: italic when it is upright; bold when it is the family's
+        // plain face (the family has no bold of its own, or the bold file couldn't be read).
+        let own_bold = pick_face(faces, false, italic).is_none_or(|plain| face_key(plain) != face_key(primary));
+        set_synthetic(&role, SLANT, italic && !drawn.italic);
+        set_synthetic(&role, BOLD, bold && (face_key(drawn) != face_key(primary) || !own_bold));
         chain.extend(base.iter().cloned());
-        let role = role_key(family, bold, italic);
         fonts.families.insert(egui::FontFamily::Name(role.clone().into()), chain);
         bound.push(role);
     }
@@ -603,6 +609,41 @@ pub fn set_bound(keys: impl IntoIterator<Item = String>) {
 /// Is this exact role family bound to font data?
 pub fn is_bound(role: &str) -> bool {
     bound().read().unwrap_or_else(std::sync::PoisonError::into_inner).contains(role)
+}
+
+/// Roles drawn with a face that lacks their slant or weight (Arial Black has one face only), as
+/// `{role}|slant` and `{role}|bold`. Excel imitates the missing style (observed in its PDF: a cell in
+/// Arial Black, bold italic, is slanted by 1/3 and outlined about 1/36 of its size thick).
+static SYNTHETIC: OnceLock<std::sync::RwLock<HashSet<String>>> = OnceLock::new();
+const SLANT: &str = "slant";
+const BOLD: &str = "bold";
+
+fn synthetic() -> &'static std::sync::RwLock<HashSet<String>> {
+    SYNTHETIC.get_or_init(|| std::sync::RwLock::new(HashSet::new()))
+}
+
+fn set_synthetic(role: &str, style: &str, on: bool) {
+    let mut set = synthetic().write().unwrap_or_else(|e| e.into_inner());
+    let key = format!("{role}|{style}");
+    if on {
+        set.insert(key);
+    } else {
+        set.remove(&key);
+    }
+}
+
+fn is_synthetic(role: &str, style: &str) -> bool {
+    is_bound(role) && synthetic().read().unwrap_or_else(|e| e.into_inner()).contains(&format!("{role}|{style}"))
+}
+
+/// Does italic text in this installed family have to be slanted when drawn (no italic face)?
+pub fn is_slanted(family: &str, bold: bool) -> bool {
+    is_synthetic(&role_key(family, bold, true), SLANT)
+}
+
+/// Does bold text in this installed family have to be thickened when drawn (no face of its own)?
+pub fn is_emboldened(family: &str, italic: bool) -> bool {
+    is_synthetic(&role_key(family, true, italic), BOLD)
 }
 
 /// Serializes tests that mutate the process-wide bound-family registry.
@@ -706,77 +747,42 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// A dual-boot Windows partition mounted under a parent folder gives its Windows/Fonts and,
-    /// per user, the Microsoft 365 cloud font folder; other folders give none.
     #[test]
-    fn windows_font_folders_are_found_on_a_mounted_partition() {
-        let root = std::env::temp_dir().join(format!("gc-winfonts-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let part = root.join("C_drive");
-        let cloud = part.join("Users/Ana/AppData/Local/Microsoft/FontCache/4/CloudFonts/Aptos");
-        for d in [part.join("Windows/Fonts"), cloud.clone(), part.join("Users/Ben/Documents"), root.join("data/Music")] {
-            std::fs::create_dir_all(d).unwrap();
-        }
-        std::fs::write(cloud.join("123.ttf"), b"x").unwrap();
-        std::fs::write(cloud.join("notes.txt"), b"x").unwrap();
-        let dirs = windows_font_dirs_under(std::slice::from_ref(&root));
-        assert_eq!(dirs, vec![part.join("Windows/Fonts"), part.join("Users/Ana/AppData/Local/Microsoft/FontCache/4/CloudFonts")]);
-        assert_eq!(font_files_under(&dirs), vec![cloud.join("123.ttf")]);
-        let _ = std::fs::remove_dir_all(&root);
-    }
-
-    /// A font installed from a folder is copied to the destination and is installed at once (no
-    /// longer missing); installing it again copies nothing.
-    #[test]
-    fn installing_a_font_copies_it_and_it_is_no_longer_missing() {
+    fn styles_a_family_has_no_face_for_are_imitated() {
         let _g = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        // Any installed TrueType font, renamed to a family no system has.
-        let Some((data, family)) = font_files_under(&system_font_dirs())
-            .into_iter()
-            .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("ttf")))
-            .find_map(|p| {
-                let data = std::fs::read(&p).ok()?;
-                let faces = file_faces(&data);
-                (faces.len() == 1).then(|| (data, faces[0].1.clone()))
-            })
-        else {
-            eprintln!("skipped: no TrueType font installed");
-            return;
+        let dir = std::env::temp_dir().join(format!("gridcraft-fonts-synthetic-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("temp dir");
+        // One font file stands in for every face; each face is its own (path, index) by its name.
+        let face = |family: &str, file: &str, weight: f32, italic: bool| {
+            let path = dir.join(file);
+            std::fs::write(&path, epaint_default_fonts::UBUNTU_LIGHT).expect("write");
+            Face { family: family.into(), names: vec![family.into()], path, index: 0, weight, italic }
         };
-        let unique: String =
-            family.chars().enumerate().map(|(i, c)| if c.is_ascii_alphabetic() { if i % 2 == 0 { 'Q' } else { 'z' } } else { c }).collect();
-        let mut renamed = data.clone();
-        let utf16 = |s: &str| s.encode_utf16().flat_map(u16::to_be_bytes).collect::<Vec<u8>>();
-        for (from, to) in [(utf16(&family), utf16(&unique)), (family.as_bytes().to_vec(), unique.as_bytes().to_vec())] {
-            if from.len() != to.len() || from.is_empty() {
-                continue;
-            }
-            let mut i = 0;
-            while let Some(at) = renamed[i..].windows(from.len()).position(|w| w == from.as_slice()) {
-                renamed[i + at..i + at + to.len()].copy_from_slice(&to);
-                i += at + to.len();
-            }
-        }
-        if file_faces(&renamed).first().map(|f| f.1.as_str()) != Some(unique.as_str()) {
-            eprintln!("skipped: couldn't rename {family}");
-            return;
-        }
-        let root = std::env::temp_dir().join(format!("gc-install-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let (src, dest) = (root.join("src/sub"), root.join("dest"));
-        std::fs::create_dir_all(&src).unwrap();
-        std::fs::write(src.join("face.ttf"), &renamed).unwrap();
-        catalog();
-        let wanted = vec![unique.clone()];
-        assert_eq!(missing_among(&wanted), wanted);
-        let r = install_fonts_from(&[root.join("src")], Some(&wanted), Some(dest.clone()));
-        assert_eq!(r.added, wanted, "{r:?}");
-        assert!(dest.join("face.ttf").is_file());
-        assert!(missing_among(&wanted).is_empty());
-        assert_eq!(installed_among(&wanted), wanted);
-        let again = install_fonts_from(&[root.join("src")], Some(&wanted), Some(dest.clone()));
-        assert_eq!((again.added.len(), again.already), (0, 1));
-        let _ = std::fs::remove_dir_all(&root);
+        let mut fonts = egui::FontDefinitions::default();
+        // Like Arial Black: one face, whatever its weight.
+        let mut bound = bind_faces(&mut fonts, "One Face", &[face("One Face", "one.ttf", 900.0, false)]);
+        let full = [
+            face("Full", "full.ttf", 400.0, false),
+            face("Full", "full-b.ttf", 700.0, false),
+            face("Full", "full-i.ttf", 400.0, true),
+            face("Full", "full-bi.ttf", 700.0, true),
+        ];
+        bound.extend(bind_faces(&mut fonts, "Full", &full));
+        // Bold and italic faces whose files can't be read: the regular face draws them, imitated.
+        let gone = |file: &str, weight: f32, italic: bool| Face { path: dir.join(file), ..face("Gone", "gone.ttf", weight, italic) };
+        let broken = [face("Gone", "gone.ttf", 400.0, false), gone("missing-b.ttf", 700.0, false), gone("missing-i.ttf", 400.0, true)];
+        bound.extend(bind_faces(&mut fonts, "Gone", &broken));
+        set_bound(bound);
+        assert!(is_slanted("One Face", false) && is_slanted("One Face", true));
+        assert!(is_emboldened("One Face", false) && is_emboldened("One Face", true));
+        assert!(is_slanted("Gone", false) && is_emboldened("Gone", false), "the regular face stands in, imitated");
+        assert!(!is_slanted("Full", false) && !is_slanted("Full", true), "its own italic faces are drawn as they are");
+        assert!(!is_emboldened("Full", false) && !is_emboldened("Full", true), "its own bold faces are drawn as they are");
+        assert!(!is_slanted("Not Bound", false) && !is_emboldened("Not Bound", false));
+        set_bound([]);
+        assert!(!is_slanted("One Face", false) && !is_emboldened("One Face", false), "nothing is imitated once unbound");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A font that is just a table directory and a `name` table holding `records` as
@@ -923,5 +929,91 @@ mod tests {
         let Ok(data) = std::fs::read(root.join("Fonts").join("malgun.ttf")) else { return };
         let faces = file_faces(&data);
         assert!(faces.iter().any(|(_, family, names, _)| family == "Malgun Gothic" && names.iter().any(|n| n == "맑은 고딕")), "{faces:?}");
+    }
+
+    /// A dual-boot Windows partition mounted under a parent folder gives its Windows/Fonts and,
+    /// per user, the Microsoft 365 cloud font folder; other folders give none.
+    #[test]
+    fn windows_font_folders_are_found_on_a_mounted_partition() {
+        let root = std::env::temp_dir().join(format!("gc-winfonts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let part = root.join("C_drive");
+        let cloud = part.join("Users/Ana/AppData/Local/Microsoft/FontCache/4/CloudFonts/Aptos");
+        for d in [part.join("Windows/Fonts"), cloud.clone(), part.join("Users/Ben/Documents"), root.join("data/Music")] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::fs::write(cloud.join("123.ttf"), b"x").unwrap();
+        std::fs::write(cloud.join("notes.txt"), b"x").unwrap();
+        let dirs = windows_font_dirs_under(std::slice::from_ref(&root));
+        assert_eq!(dirs, vec![part.join("Windows/Fonts"), part.join("Users/Ana/AppData/Local/Microsoft/FontCache/4/CloudFonts")]);
+        assert_eq!(font_files_under(&dirs), vec![cloud.join("123.ttf")]);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// A font installed from a folder is copied to the destination and is installed at once (no
+    /// longer missing); installing it again copies nothing.
+    #[test]
+    fn installing_a_font_copies_it_and_it_is_no_longer_missing() {
+        // In a process of its own: `catalog()` finishes the font scan for the whole process, and an
+        // app in another test would then bind its fonts and draw its charts again (chartcache.rs).
+        const ALONE: &str = "GRIDCRAFT_TEST_FONT_INSTALL";
+        if std::env::var_os(ALONE).is_none() {
+            let out = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "fonts::tests::installing_a_font_copies_it_and_it_is_no_longer_missing", "--nocapture"])
+                .env(ALONE, "1")
+                .output()
+                .unwrap();
+            let text = String::from_utf8_lossy(&out.stdout);
+            assert!(out.status.success() && text.contains("1 passed"), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
+            return;
+        }
+        let _g = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        // Any installed TrueType font, renamed to a family no system has.
+        let Some((data, family)) = font_files_under(&system_font_dirs())
+            .into_iter()
+            .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("ttf")))
+            .find_map(|p| {
+                let data = std::fs::read(&p).ok()?;
+                let faces = file_faces(&data);
+                (faces.len() == 1).then(|| (data, faces[0].1.clone()))
+            })
+        else {
+            eprintln!("skipped: no TrueType font installed");
+            return;
+        };
+        let unique: String =
+            family.chars().enumerate().map(|(i, c)| if c.is_ascii_alphabetic() { if i % 2 == 0 { 'Q' } else { 'z' } } else { c }).collect();
+        let mut renamed = data.clone();
+        let utf16 = |s: &str| s.encode_utf16().flat_map(u16::to_be_bytes).collect::<Vec<u8>>();
+        for (from, to) in [(utf16(&family), utf16(&unique)), (family.as_bytes().to_vec(), unique.as_bytes().to_vec())] {
+            if from.len() != to.len() || from.is_empty() {
+                continue;
+            }
+            let mut i = 0;
+            while let Some(at) = renamed[i..].windows(from.len()).position(|w| w == from.as_slice()) {
+                renamed[i + at..i + at + to.len()].copy_from_slice(&to);
+                i += at + to.len();
+            }
+        }
+        if file_faces(&renamed).first().map(|f| f.1.as_str()) != Some(unique.as_str()) {
+            eprintln!("skipped: couldn't rename {family}");
+            return;
+        }
+        let root = std::env::temp_dir().join(format!("gc-install-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (src, dest) = (root.join("src/sub"), root.join("dest"));
+        std::fs::create_dir_all(&src).unwrap();
+        std::fs::write(src.join("face.ttf"), &renamed).unwrap();
+        catalog();
+        let wanted = vec![unique.clone()];
+        assert_eq!(missing_among(&wanted), wanted);
+        let r = install_fonts_from(&[root.join("src")], Some(&wanted), Some(dest.clone()));
+        assert_eq!(r.added, wanted, "{r:?}");
+        assert!(dest.join("face.ttf").is_file());
+        assert!(missing_among(&wanted).is_empty());
+        assert_eq!(installed_among(&wanted), wanted);
+        let again = install_fonts_from(&[root.join("src")], Some(&wanted), Some(dest.clone()));
+        assert_eq!((again.added.len(), again.already), (0, 1));
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

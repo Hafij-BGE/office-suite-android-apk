@@ -3,7 +3,7 @@
 #
 #   packaging/android/build.sh [debug|release] [writer|slides|sheets|all]
 #
-# Needs: the Android NDK (ANDROID_NDK_HOME) and SDK (ANDROID_HOME, with platform 34),
+# Needs: the Android NDK (ANDROID_NDK_HOME) and SDK (ANDROID_HOME, with platform 35),
 # `cargo install cargo-ndk`, the Rust targets (`rustup target add aarch64-linux-android`), a JDK 17+
 # and Gradle 8.9 or later (`gradle`, or GRADLE=/path/to/gradle).
 #

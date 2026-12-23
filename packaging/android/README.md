@@ -63,7 +63,7 @@ Android crate depends on their UI crates by path.
 
 ## Building
 
-Needs the Android NDK and SDK (platform 34), a JDK 17 or later, Gradle 8.9 or later, and:
+Needs the Android NDK and SDK (platform 35), a JDK 17 or later, Gradle 8.9 or later, and:
 
 ```sh
 rustup target add aarch64-linux-android      # and x86_64-linux-android for the emulator
@@ -83,7 +83,8 @@ and keeps it as the run's artifact.
 
 ## Releasing
 
-Bump [`VERSION`](VERSION), then run the **Android release** workflow (Actions › Android release ›
+Add the release to [`changelog.json`](changelog.json) first (the in-app What's new shows its newest four; a
+test fails when the newest isn't `VERSION`). Bump [`VERSION`](VERSION), then run the **Android release** workflow (Actions › Android release ›
 Run workflow), which tags the commit `android-v<VERSION>`, or push such a tag yourself. The workflow
 (`.github/workflows/android-release.yml`) builds the release APK and publishes a GitHub Release with
 [`release-notes.md`](release-notes.md); update that file first.
