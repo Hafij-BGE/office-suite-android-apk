@@ -9,7 +9,7 @@ def wordcraftVersionCode = parts[0] * 10000 + parts[1] * 100 + parts[2]
 
 android {
     namespace "io.github.hafijbge.worksuite"
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "io.github.hafijbge.officesuite"

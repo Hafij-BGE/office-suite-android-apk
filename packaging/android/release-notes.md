@@ -1,5 +1,5 @@
 WorkSuite, made by Md Hafijur Rahman: a free, open-source office suite for Android, with
-**Writer**, **Slides** and **Sheets** in one app.
+**Writer**, **Slides** and **Sheets** as three separate apps.
 
 **Preview:** expect rough edges, and please report what you find in an issue.
 

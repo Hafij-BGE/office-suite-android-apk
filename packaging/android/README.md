@@ -63,7 +63,7 @@ Android crate depends on their UI crates by path.
 
 ## Building
 
-Needs the Android NDK and SDK (platform 34), a JDK 17 or later, Gradle 8.9 or later, and:
+Needs the Android NDK and SDK (platform 35), a JDK 17 or later, Gradle 8.9 or later, and:
 
 ```sh
 rustup target add aarch64-linux-android      # and x86_64-linux-android for the emulator
