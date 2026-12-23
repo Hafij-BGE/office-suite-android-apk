@@ -954,6 +954,19 @@ mod tests {
     /// longer missing); installing it again copies nothing.
     #[test]
     fn installing_a_font_copies_it_and_it_is_no_longer_missing() {
+        // In a process of its own: `catalog()` finishes the font scan for the whole process, and an
+        // app in another test would then bind its fonts and draw its charts again (chartcache.rs).
+        const ALONE: &str = "GRIDCRAFT_TEST_FONT_INSTALL";
+        if std::env::var_os(ALONE).is_none() {
+            let out = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "fonts::tests::installing_a_font_copies_it_and_it_is_no_longer_missing", "--nocapture"])
+                .env(ALONE, "1")
+                .output()
+                .unwrap();
+            let text = String::from_utf8_lossy(&out.stdout);
+            assert!(out.status.success() && text.contains("1 passed"), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
+            return;
+        }
         let _g = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // Any installed TrueType font, renamed to a family no system has.
         let Some((data, family)) = font_files_under(&system_font_dirs())

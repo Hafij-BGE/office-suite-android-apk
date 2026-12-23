@@ -248,7 +248,8 @@ fn recent_list_cut(path: &str, lang: crate::i18n::Lang, start: f32, end: f32) ->
 #[test]
 fn recent_text_keeps_its_room_when_its_row_starts_out_of_view() {
     let name = format!("{}.docx", "AVeryLongDocumentName".repeat(8));
-    let path = format!("C:/Users/Someone/{name}");
+    // WorkSuite names the folder under the file, not the whole path, so the folder is long too.
+    let path = format!("C:/Users/Someone/{}/{name}", "AVeryLongDocumentNameFolder".repeat(8));
     for lang in [crate::i18n::Lang::EN, recent_right_to_left()] {
         let widths = |cut| recent_text_bounds(&recent_list_cut(&path, lang, cut, 0.0)).iter().map(|t| t.1.width().round()).collect::<Vec<_>>();
         let whole = widths(0.0);
@@ -263,7 +264,8 @@ fn recent_text_keeps_its_room_when_its_row_starts_out_of_view() {
 #[test]
 fn recent_text_stops_at_the_visible_edge_in_either_direction() {
     let name = format!("{}.docx", "AVeryLongDocumentName".repeat(8));
-    let path = format!("C:/Users/Someone/{name}");
+    // WorkSuite names the folder under the file, not the whole path, so the folder is long too.
+    let path = format!("C:/Users/Someone/{}/{name}", "AVeryLongDocumentNameFolder".repeat(8));
     for lang in [crate::i18n::Lang::EN, recent_right_to_left()] {
         let texts = recent_text_bounds(&recent_list_cut(&path, lang, 0.0, 400.0));
         assert_eq!(texts.len(), 2, "both lines must be painted");
@@ -283,7 +285,8 @@ fn recent_text_stops_at_the_visible_edge_in_either_direction() {
 #[test]
 fn recent_shortens_multibyte_text_in_either_direction() {
     let name = format!("AVeryLongDocumentName{}.docx", "\u{fc}\u{20ac}".repeat(120));
-    let path = format!("C:/Users/Someone/{name}");
+    // WorkSuite names the folder under the file, not the whole path, so the folder is long too.
+    let path = format!("C:/Users/Someone/AVeryLongDocumentName{}/{name}", "\u{fc}\u{20ac}".repeat(120));
     for lang in [crate::i18n::Lang::EN, recent_right_to_left()] {
         let h = recent_list_cut(&path, lang, 0.0, 0.0);
         let row = h.get_by_label(&name).rect();
@@ -1201,7 +1204,7 @@ fn save_as_saves_in_wordcraft_when_the_system_dialog_never_shows() {
     h.get_by_label("Browse…").click();
     h.run_steps(4);
     assert!(h.state().file_dialog.is_some(), "the system dialog was asked for and never answered");
-    h.get_by_label("Browse in WordCraft…").click();
+    h.get_by_label("Browse this device…").click();
     h.run_steps(4);
     let a = h.state_mut();
     assert!(a.file_dialog.is_none(), "the silent system dialog is given up");
@@ -1232,7 +1235,7 @@ fn export_page_offers_wordcrafts_own_browser() {
         a,
     );
     h.run_steps(4);
-    h.get_by_label("Browse in WordCraft…").click();
+    h.get_by_label("Browse this device…").click();
     h.run_steps(4);
     let b = h.state().file_browser.open.as_ref().expect("WordCraft's own browser is open");
     assert!(matches!(&b.after, crate::file_dialogs::AfterPick::Export { ext } if ext == "pdf"));
@@ -1573,7 +1576,7 @@ fn side_menu_button(h: &egui_kittest::Harness<'static, WordApp>, label: &str) ->
 }
 
 /// #6639: in a window too short for the File page's side menu, the wheel over the menu scrolls
-/// it, so Options and About can be reached. Checked left to right and right to left, where the
+/// it, so Close and About can be reached (WorkSuite's menu has no Options row). Checked left to right and right to left, where the
 /// menu is on the right.
 #[test]
 fn the_side_menu_scrolls_with_the_wheel_in_a_short_window() {
@@ -1581,13 +1584,13 @@ fn the_side_menu_scrolls_with_the_wheel_in_a_short_window() {
     let mut misses = Vec::new();
     for (rtl, x) in [(false, 100.0), (true, 1340.0)] {
         let language = if rtl { "right to left" } else { "left to right" };
-        let height = 360.0;
-        // The harness keeps an 8 point margin, so the window's bottom edge is at y=352.
+        let height = 300.0;
+        // The harness keeps an 8 point margin, so the window's bottom edge is at y=292.
         let bottom = height - 8.0;
         let mut h = file_page_harness(rtl, false, height);
         let menu = side_menu_button(&h, "Home");
         assert!(menu.min.x <= x && x <= menu.max.x, "{language}: the menu is under the pointer: {menu:?}");
-        for label in ["Options", "About"] {
+        for label in ["Close", "About"] {
             let r = side_menu_button(&h, label);
             assert!(r.max.y > bottom, "{language}: {label} starts below the window's bottom edge: {r:?}");
         }
@@ -1600,7 +1603,7 @@ fn the_side_menu_scrolls_with_the_wheel_in_a_short_window() {
             source: egui::MouseWheelSource::Unknown,
         });
         h.run_steps(4);
-        for label in ["Options", "About"] {
+        for label in ["Close", "About"] {
             let r = side_menu_button(&h, label);
             if r.max.y > bottom + 0.5 {
                 misses.push(format!("{language}: the wheel did not bring {label} into the window: {r:?}"));
@@ -1755,8 +1758,8 @@ fn rtl_template_titles_are_right_aligned() {
         }
     }
 
-    // Also verify that a template tile with a wide caption (>150 pt) aligns both the thumbnail
-    // and caption to the right edge in RTL.
+    // A caption too wide for its thumbnail (>150 pt) wraps under it (WorkSuite), and still shares
+    // the thumbnail's right edge in RTL.
     let wide_label = "A very long template title that exceeds 150 points width";
     let mut wide_out = ctx.run_ui(
         egui::RawInput {
@@ -1777,7 +1780,7 @@ fn rtl_template_titles_are_right_aligned() {
         collect_shapes(&s.shape, &mut wide_rects, &mut wide_texts);
     }
     let (_, wide_pos, wide_width) = wide_texts.iter().find(|(t, _, _)| t == wide_label).expect("wide template caption drawn");
-    assert!(*wide_width > 150.0, "wide caption should exceed 150 points: {wide_width}");
+    assert!(*wide_width > 75.0 && *wide_width <= 150.0, "a wide caption wraps to its thumbnail's 150 points: {wide_width}");
     let wide_thumbnail = wide_rects
         .iter()
         .find(|r| (r.width() - 150.0).abs() < 1.0 && (r.height() - 194.0).abs() < 1.0 && (r.max.y - wide_pos.y).abs() < 1.0)

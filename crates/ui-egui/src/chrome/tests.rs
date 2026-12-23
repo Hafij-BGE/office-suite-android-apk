@@ -645,6 +645,23 @@ fn title_bar_controls_never_overlap_when_search_is_active_in_a_narrow_window() {
     }
 }
 
+/// Where the status bar's controls start. WorkSuite leaves out the zoom slider and Focus under
+/// 760 points of room and the views under 520 (the bar has a 12 point margin on each side), so
+/// this also checks that each is drawn where it should be.
+fn status_controls_left(nodes: &[(String, f64, f64)], controls: &[&str], width: f32) -> f64 {
+    // On a phone only the zoom percentage is left. It is painted without a label, at the bar's end.
+    const ZOOM_W: f64 = 28.0;
+    let shown = |label: &str| nodes.iter().any(|(l, ..)| l == label);
+    for label in ["Focus", "Zoom", "Zoom In", "Zoom Out"] {
+        assert_eq!(shown(label), width - 24.0 >= 760.0, "{width}: {label}: {nodes:?}");
+    }
+    for label in ["Read Mode", "Print Layout", "Web Layout"] {
+        assert_eq!(shown(label), width - 24.0 >= 520.0, "{width}: {label}: {nodes:?}");
+    }
+    let is_control = |l: &str| controls.contains(&l) || l.ends_with('%');
+    nodes.iter().filter(|(l, ..)| is_control(l)).map(|n| n.1).reduce(f64::min).unwrap_or(f64::from(width) - ZOOM_W)
+}
+
 /// #5886: the status bar's texts stop before its controls on the right; in a narrow window the
 /// ones that don't fit are left out or shortened instead of being drawn over Focus, the views and the zoom.
 /// Parametrized across exact 600 pt minimum, split widths, and 1.0x and 1.5x scale factors.
@@ -652,16 +669,16 @@ fn title_bar_controls_never_overlap_when_search_is_active_in_a_narrow_window() {
 fn status_bar_texts_stop_before_the_controls_in_a_narrow_window() {
     let controls = ["Focus", "Read Mode", "Print Layout", "Web Layout", "Zoom Out", "Zoom", "Zoom In"];
     for scale in [1.0, 1.5] {
-        for width in [crate::window_geometry::MIN_SIZE.x, 640.0, 680.0, 760.0, 1440.0] {
+        for width in [360.0, 480.0, 560.0, crate::window_geometry::MIN_SIZE.x, 640.0, 680.0, 760.0, 1440.0] {
             let mut a =
                 WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Several words here")), crate::Services::default());
             a.run("review.trackChanges", json!({"value": true})).unwrap();
             a.run("select.all", json!({})).unwrap();
             let nodes = labelled_scaled(&mut a, width, scale, status_bar);
-            let focus = nodes.iter().find(|(l, ..)| l == "Focus").unwrap_or_else(|| panic!("{scale}x {width}: Focus is drawn")).1;
+            let controls_left = status_controls_left(&nodes, &controls, width);
             assert!(nodes.iter().any(|(l, ..)| l == "Page 1 of 1"), "{scale}x {width}: the page is always shown: {nodes:?}");
             for (label, _, right) in nodes.iter().filter(|(l, ..)| !controls.contains(&l.as_str()) && !l.ends_with('%')) {
-                assert!(*right <= focus, "{scale}x {width}: {label} ends at {right}, past the controls at {focus}");
+                assert!(*right <= controls_left, "{scale}x {width}: {label} ends at {right}, past the controls at {controls_left}");
             }
             if width >= 1000.0 && scale <= 1.0 {
                 assert!(nodes.iter().any(|(l, ..)| l == "Track Changes: On"), "a wide window shows everything: {nodes:?}");
@@ -675,12 +692,14 @@ fn status_bar_texts_stop_before_the_controls_in_a_narrow_window() {
 /// and its tooltip and accessibility label retain the full language name.
 #[test]
 fn status_bar_language_falls_back_to_ellipsis_in_a_narrow_window() {
+    // WorkSuite's bar has fewer controls in a narrow window, so the text runs short of room later.
+    const PHONE_W: f32 = 300.0;
     let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Several words here")), crate::Services::default());
     a.run("review.trackChanges", json!({"value": true})).unwrap();
     a.run("select.all", json!({})).unwrap();
     std::sync::Arc::make_mut(&mut a.session.doc.styles).default_chr.lang = Some("en-US".into());
 
-    let narrow = painted_texts(&mut a, crate::window_geometry::MIN_SIZE.x, status_bar);
+    let narrow = painted_texts(&mut a, PHONE_W, status_bar);
     assert!(narrow.iter().any(|t| t == "…"), "narrow window paints ellipsis for language: {narrow:?}");
     assert!(!narrow.iter().any(|t| t == "English (United States)"), "narrow window does not paint full language name: {narrow:?}");
 
@@ -695,7 +714,7 @@ fn status_bar_language_falls_back_to_ellipsis_in_a_narrow_window() {
         n += 1;
         let input = egui::RawInput {
             time: Some(f64::from(n) / 60.0),
-            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(crate::window_geometry::MIN_SIZE.x, 700.0))),
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(PHONE_W, 700.0))),
             events,
             ..Default::default()
         };
@@ -838,10 +857,12 @@ fn status_bar_texts_never_overlap_controls_on_cache_miss_with_single_pass() {
                 .map(|(l, b)| (l, b.x0, b.x1))
                 .collect();
 
-            let focus = nodes.iter().find(|(l, ..)| l == "Focus").unwrap_or_else(|| panic!("{scale}x {width}: Focus is drawn")).1;
+            // The leftmost control: the views when WorkSuite's narrower bar has no room for Focus.
+            let controls_left = nodes.iter().filter(|(l, ..)| controls.contains(&l.as_str())).map(|n| n.1).reduce(f64::min);
+            let controls_left = controls_left.unwrap_or_else(|| panic!("{scale}x {width}: the views are drawn: {nodes:?}"));
             assert!(nodes.iter().any(|(l, ..)| l == "Page 1 of 1"), "{scale}x {width}: the page is always shown: {nodes:?}");
             for (label, _, right) in nodes.iter().filter(|(l, ..)| !controls.contains(&l.as_str()) && !l.ends_with('%')) {
-                assert!(*right <= focus, "{scale}x {width} (pass 1): {label} ends at {right}, past the controls at {focus}");
+                assert!(*right <= controls_left, "{scale}x {width} (pass 1): {label} ends at {right}, past the controls at {controls_left}");
             }
         }
     }
