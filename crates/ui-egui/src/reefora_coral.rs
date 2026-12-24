@@ -23,7 +23,11 @@ pub fn paint(p: &Painter, r: Rect, cream: bool) {
     // The mark is 512 units wide; the coral stands inside its rounded corner.
     let k = r.width() / 512.0;
     let scale = 0.72;
-    let layers = [(vec2(3.0, 5.0), 1.12, 8.0, c(0x10, 0x14, 0x30).gamma_multiply(0.28)), (vec2(0.0, 0.0), 1.0, 0.0, body), (vec2(-4.0, -2.0), 0.36, 0.0, light)];
+    let layers = [
+        (vec2(3.0, 5.0), 1.12, 8.0, c(0x10, 0x14, 0x30).gamma_multiply(0.28)),
+        (vec2(0.0, 0.0), 1.0, 0.0, body),
+        (vec2(-4.0, -2.0), 0.36, 0.0, light),
+    ];
     for (shift, grow, extra, color) in layers {
         let at = |x: f32, y: f32| r.min + (vec2(118.0, 474.0) + (vec2(x, y) + shift) * scale) * k;
         for (start, segments, width) in BRANCHES {
