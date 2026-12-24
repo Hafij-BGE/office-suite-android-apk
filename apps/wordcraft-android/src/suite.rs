@@ -1,4 +1,4 @@
-//! WorkSuite: Writer (WordCraft), Slides (DeckCraft) and Sheets (GridCraft) in one window.
+//! Reefora Office (earlier WorkSuite): Writer (WordCraft), Slides (DeckCraft) and Sheets (GridCraft) in one window.
 //!
 //! The suite opens on its home screen (the three apps and Open a file…); a thin bar at the top
 //! switches between them. Each app is created the first time it is opened and keeps its documents
@@ -25,7 +25,7 @@ use wordcraft_ui_egui::{FileDialogAnswer, FileDialogRequest};
 use crate::shell::Shell;
 
 /// The suite's name, as the launcher shows it.
-pub const SUITE_NAME: &str = "WorkSuite";
+pub const SUITE_NAME: &str = "Reefora Office";
 /// When built as a standalone single-app APK, locks the suite to that app.
 #[cfg(feature = "single-writer")]
 pub const LOCKED_APP: Option<AppKind> = Some(AppKind::Writer);
@@ -1537,6 +1537,7 @@ fn paint_suite_mark(p: &egui::Painter, r: Rect) {
         let x0 = page.min.x + 4.0 * k;
         p.line_segment([pos2(x0, y), pos2(x0 + 14.0 * k * w / 0.75, y)], Stroke::new(2.2 * k, AppKind::Writer.color()));
     }
+    wordcraft_ui_egui::reefora_coral::paint(p, r, false);
 }
 
 /// Each app's icon, drawn in code: a page of lines, a slide with a play triangle, a grid.
@@ -1577,6 +1578,7 @@ pub fn paint_app_icon(p: &egui::Painter, r: Rect, kind: AppKind) {
             }
         }
     }
+    wordcraft_ui_egui::reefora_coral::paint(p, r, kind == AppKind::Slides);
 }
 
 /// Where a recent document is, in words: the editor's copy of a picked document is "From your

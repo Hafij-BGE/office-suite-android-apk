@@ -30,6 +30,9 @@ pub mod menus;
 pub mod opening;
 pub mod os_window;
 pub mod presenter;
+/// The coral on this fork's app icons, shared with Writer and the Android shell.
+#[path = "../../../../crates/ui-egui/src/reefora_coral.rs"]
+pub mod reefora_coral;
 pub mod ribbon;
 pub mod settings;
 pub mod show;
@@ -78,8 +81,8 @@ pub use ribbon::qat;
 pub use services::{DownloadFn, HostSaveFn, Inbox, InboxEvent, InboxFile, OpenAsyncFn, PickFn, ReadFn, Services, WriteFn};
 use state::{FilePlace, FilePurpose, ImeDescriptorKey, ImeDestination, ImeTerminalStamp};
 pub use state::{RECENT_MAX, UiState, ViewMode, ZOOM_RANGE};
-/// The app's name as people see it in the WorkSuite office suite (start screen, title, About).
-pub const APP_NAME: &str = "WorkSuite Slides";
+/// The app's name as people see it in the Reefora office suite (start screen, title, About).
+pub const APP_NAME: &str = "Reefora Slides";
 
 /// The presentation (and place in it) captured when the request started.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -142,7 +145,7 @@ pub const UI_COMMANDS: &[(&str, &str, Option<&str>, &str)] = &[
         Some("Cmd+P"),
         "{layout?, perPage?, slides?, includeHidden?, frame?, paper?: letter|a4|legal|a3, orientation?: portrait|landscape}",
     ),
-    ("app.about", "About WorkSuite Slides", None, "{}"),
+    ("app.about", "About Reefora Slides", None, "{}"),
     ("app.palette", "Command Palette", Some("Cmd+Shift+P"), "{}"),
     ("app.preferences", "Preferences…", Some("Cmd+,"), "{}"),
     ("app.openDialog", "Open…", None, "{purpose?}"),

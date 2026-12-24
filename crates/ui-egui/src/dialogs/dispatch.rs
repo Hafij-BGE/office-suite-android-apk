@@ -1211,11 +1211,11 @@ fn about_dialog(ui: &mut Ui, d: &mut Dialog) -> bool {
             ui.vertical(|ui| {
                 ui.label(egui::RichText::new(tl!(crate::APP_NAME)).font(semibold(22.0)));
                 let version = option_env!("WORDCRAFT_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
-                ui.label(crate::i18n::fmt(tl!("Version {version} ({build})"), &[("version", version), ("build", "WorkSuite")]));
+                ui.label(crate::i18n::fmt(tl!("Version {version} ({build})"), &[("version", version), ("build", "Reefora")]));
             });
         });
         ui.add_space(6.0);
-        ui.label(tl!("Developed by Md. Hafijur Rahman. Part of WorkSuite."));
+        ui.label(tl!("Developed by Md. Hafijur Rahman. Part of Reefora Office."));
         ui.hyperlink_to(tl!("Source code: github.com/Hafij-BGE/work-suite"), "https://github.com/Hafij-BGE/work-suite");
         ui.add_space(6.0);
         // The licence asks that its copyright notice go with every copy.

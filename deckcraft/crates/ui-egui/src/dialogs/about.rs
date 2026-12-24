@@ -23,7 +23,7 @@ pub fn about(_app: &mut SlideApp, ui: &mut Ui) {
         ui.label(egui::RichText::new(crate::flavor::app_name()).font(theme::bold(22.0)));
         ui.label(egui::RichText::new(version_line()).color(t.text_dim));
         ui.add_space(6.0);
-        ui.label("Developed by Md. Hafijur Rahman. Part of WorkSuite.");
+        ui.label("Developed by Md. Hafijur Rahman. Part of Reefora Office.");
         ui.add_space(6.0);
         ui.hyperlink_to("Source code: github.com/Hafij-BGE/work-suite", "https://github.com/Hafij-BGE/work-suite");
         ui.add_space(6.0);
@@ -38,7 +38,7 @@ pub fn about(_app: &mut SlideApp, ui: &mut Ui) {
     });
 }
 
-/// WorkSuite's version when its build gives one (packaging/android/build.sh), else
+/// The app's version when its build gives one (packaging/android/build.sh), else
 /// "Version X.Y.Z" plus, for release builds, the short commit and build date. The version comes
 /// from `[workspace.package] version` (the single source of truth, `cargo xtask version`); the
 /// release workflow sets `DECKCRAFT_BUILD_SHA` / `DECKCRAFT_BUILD_DATE` at build time.
@@ -69,6 +69,7 @@ pub fn paint_logo(p: &egui::Painter, r: Rect) {
         let x0 = page.min.x + 4.0 * k;
         p.line_segment([pos2(x0, y), pos2(x0 + w * k, y)], Stroke::new(2.2 * k, Color32::from_rgb(0x2B, 0x5C, 0xD6)));
     }
+    crate::reefora_coral::paint(p, r, false);
 }
 
 #[cfg(test)]

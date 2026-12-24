@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.10.0",
+    "date": "2026-12-24",
+    "changes": [
+      { "kind": "new", "app": "writer", "text": "New name: Office Writer is now Reefora Writer." },
+      { "kind": "new", "app": "slides", "text": "New name: Office Slides is now Reefora Slides." },
+      { "kind": "new", "app": "sheets", "text": "New name: Office Sheets is now Reefora Sheets." },
+      { "kind": "improved", "text": "The icon you know stays, with a small coral added." },
+      { "kind": "improved", "text": "This update installs over the old version. Your settings, recent files, fonts and documents stay as they are." }
+    ]
+  },
+  {
     "version": "0.9.12",
     "date": "2026-12-23",
     "changes": [

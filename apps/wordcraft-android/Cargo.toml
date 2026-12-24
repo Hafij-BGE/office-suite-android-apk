@@ -1,6 +1,6 @@
 [package]
 name = "wordcraft-android"
-description = "WorkSuite for Android: Writer (WordCraft), Slides (DeckCraft) and Sheets (GridCraft) in one app"
+description = "Reefora Office for Android: Writer (WordCraft), Slides (DeckCraft) and Sheets (GridCraft) in one app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

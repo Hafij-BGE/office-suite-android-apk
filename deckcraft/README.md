@@ -1,11 +1,11 @@
 <p align="center">
-  <img alt="WorkSuite" src="../docs/images/worksuite/icon.svg" width="88">
+  <img alt="Reefora Office" src="../docs/images/worksuite/icon.png" width="88">
 </p>
 
-<h1 align="center">WorkSuite Slides</h1>
+<h1 align="center">Reefora Slides</h1>
 
 <p align="center">
-  The presentation app of <a href="../README.md"><b>WorkSuite</b></a>, made by <b>Md Hafijur Rahman</b>.
+  The presentation app of <a href="../README.md"><b>Reefora Office</b></a>, made by <b>Md Hafijur Rahman</b>.
 </p>
 
 Slides opens and saves PowerPoint presentations (`.pptx`), plays slide shows, and draws with a

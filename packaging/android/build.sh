@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build standalone Office Suite Android APKs (Writer, Slides, Sheets).
+# Build the standalone Reefora Writer, Slides and Sheets Android APKs.
 #
 #   packaging/android/build.sh [debug|release] [writer|slides|sheets|all]
 #

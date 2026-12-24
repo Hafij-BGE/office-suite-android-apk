@@ -66,6 +66,7 @@ pub mod print_page;
 pub mod printing;
 pub mod proofing_pane;
 pub mod read_aloud;
+pub mod reefora_coral;
 pub mod ribbon;
 pub mod ribbon_fit;
 pub mod rtl;
@@ -454,7 +455,7 @@ pub struct UiState {
 pub const DEFAULT_TAB: &str = "Home";
 /// The app's name as people see it (title bar, About, window title). The code, crates and
 /// settings folder keep the WordCraft name of the project this is built on.
-pub const APP_NAME: &str = "WorkSuite Writer";
+pub const APP_NAME: &str = "Reefora Writer";
 
 /// ⌘Q, which only the Mac sends: quit.
 const QUIT: egui::KeyboardShortcut = egui::KeyboardShortcut::new(egui::Modifiers::MAC_CMD, egui::Key::Q);

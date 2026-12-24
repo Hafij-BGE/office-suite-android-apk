@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- WorkSuite launcher icon, foreground: three cards fanned out, one for each app: a spreadsheet
+<!-- The themed launcher icon (Android 13 and later): three cards fanned out, one for each app: a spreadsheet
      grid (green), a slide with a play mark (orange) and a page of text (blue, in front). Everything
      sits inside the 66 dp safe circle. Original artwork for this repository (see ATTRIBUTION.md). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

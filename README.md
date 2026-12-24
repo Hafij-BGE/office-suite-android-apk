@@ -1,11 +1,12 @@
 <p align="center">
-  <img alt="WorkSuite" src="docs/images/worksuite/icon.svg" width="112">
+  <img alt="Reefora Office" src="docs/images/worksuite/icon.png" width="112">
 </p>
 
-<h1 align="center">WorkSuite</h1>
+<h1 align="center">Reefora Office</h1>
 
 <p align="center">
-  <b>A free, open-source office suite for Android: Writer, Slides and Sheets in one app.</b><br>
+  <b>A free, open-source office suite for Android: Reefora Writer, Reefora Slides and Reefora Sheets.</b><br>
+  Earlier names: WorkSuite, Office Writer, Office Slides and Office Sheets.<br>
   Documents, presentations and spreadsheets on your phone or tablet, fully offline.
 </p>
 
@@ -30,7 +31,7 @@
 </p>
 
 > [!NOTE]
-> WorkSuite is a **preview**: it is young, and has been tested more on a computer than on phones.
+> Reefora Office is a **preview**: it is young, and has been tested more on a computer than on phones.
 > Please report what you find in an [issue](https://github.com/Hafij-BGE/work-suite/issues).
 
 ## What's inside
@@ -60,7 +61,7 @@ them; each keeps its files open while another one shows.
   writes back to the original.
 - **Back works as expected.** It closes a menu, a dialog or the File view first, then returns to
   the home screen.
-- **Offline and private.** WorkSuite has no network permission at all: it cannot send anything
+- **Offline and private.** Reefora Office has no network permission at all: it cannot send anything
   anywhere, and the file picker shows only the files on your device.
 
 <p align="center">
@@ -98,7 +99,7 @@ What changed in each version is in the [release notes](packaging/android/release
 
 ## Build from source
 
-WorkSuite is written in Rust and drawn with [egui](https://github.com/emilk/egui) on Android's
+Reefora Office is written in Rust and drawn with [egui](https://github.com/emilk/egui) on Android's
 `NativeActivity`. You need Rust, the Android SDK and NDK r27c, `cargo-ndk`, JDK 17 and Gradle;
 then:
 
@@ -129,17 +130,17 @@ the code, `--quick` skips clippy and builds, and `--install-hook` runs `--quick`
 
 ## Credits and license
 
-**WorkSuite** is made by **Md Hafijur Rahman**.
+**Reefora Office** is made by **Md Hafijur Rahman**.
 
-WorkSuite is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Reefora Office is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
 It includes open-source code by other authors under the same licenses; their copyright notices
 are kept in [LICENSE-MIT](LICENSE-MIT) and [NOTICE](NOTICE) (and in the `deckcraft/` and
 `gridcraft/` folders), as those licenses require. Every bundled font, icon, image and other asset
 is listed with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md); the projects
-WorkSuite is built from are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Reefora Office is built from are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 This app was generated with AI. Developer support may not be available.
 
 <sub>Microsoft, Word, PowerPoint and Excel are trademarks of the Microsoft group of companies.
-WorkSuite is an independent, open-source project, not affiliated with, sponsored by or endorsed by
+Reefora Office is an independent, open-source project, not affiliated with, sponsored by or endorsed by
 Microsoft; these names are used only to describe the file formats it works with.</sub>

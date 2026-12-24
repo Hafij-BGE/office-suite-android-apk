@@ -187,7 +187,7 @@ pub fn show(app: &mut WordApp, ctx: &egui::Context) {
         Dialog::Refs(d) => d.title(),
         Dialog::Icons { .. } => "Icons",
         Dialog::PasteSpecial { .. } => "Paste Special",
-        Dialog::About { .. } => "About WorkSuite Writer",
+        Dialog::About { .. } => "About Reefora Writer",
         Dialog::FontDownload { .. } => "Get the Missing Fonts",
         Dialog::SaveChanges { .. } => crate::APP_NAME,
         Dialog::DiscardRecovery { .. } => "Discard recovery copy",

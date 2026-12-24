@@ -1,11 +1,11 @@
-# WorkSuite for Android (Writer, Slides and Sheets)
+# Reefora Office for Android (Writer, Slides and Sheets)
 
-*WorkSuite* is one Android app with three editors: **Writer** (`crates/ui-egui`),
+*Reefora Office* (earlier WorkSuite) is one Android app with three editors: **Writer** (`crates/ui-egui`),
 **Slides** (`deckcraft/`) and **Sheets** (`gridcraft/`). It opens on a home
 screen to pick one; a bar at the top switches between them, and each keeps its files open. The app
 is `apps/wordcraft-android` (`suite.rs`) in a `NativeActivity`; a small Java activity
 (`app/src/main/java/…/WorkSuiteActivity.java`) adds what only Java can reach: Android's file picker and
-"Open with". The icon is drawn as Android vector drawables (`app/src/main/res`).
+"Open with". The icon is in `app/src/main/res`.
 
 Made by Md Hafijur Rahman. The app works offline: it asks for no network permission, and its file
 picker shows only files on the device.

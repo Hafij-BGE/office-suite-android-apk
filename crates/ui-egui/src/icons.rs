@@ -1742,6 +1742,7 @@ pub fn paint_worksuite_mark(p: &egui::Painter, r: egui::Rect) {
         let x0 = page.min.x + 4.0 * k;
         p.line_segment([pos2(x0, y), pos2(x0 + w * k, y)], Stroke::new(2.2 * k, Color32::from_rgb(0x2B, 0x5C, 0xD6)));
     }
+    crate::reefora_coral::paint(p, r, false);
 }
 
 #[cfg(test)]

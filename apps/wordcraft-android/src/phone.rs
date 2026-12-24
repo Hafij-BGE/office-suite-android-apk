@@ -143,7 +143,7 @@ impl PhoneUi {
             let size = vec2(44.0, 40.0);
             // Back (to the home screen).
             let back = Rect::from_center_size(pos2(full.min.x + 26.0, y), size);
-            if icon_button(ui, back, "phone_back", "Back to WorkSuite home", true, &ink, paint_back) {
+            if icon_button(ui, back, "phone_back", "Back to Reefora Office home", true, &ink, paint_back) {
                 act = Some(Act::Home);
             }
             // Right side: menu, redo, undo.
@@ -198,7 +198,7 @@ impl PhoneUi {
         }
         rows.push(("What's new".into(), Act::WhatsNew, false));
         if !single {
-            rows.push(("WorkSuite home".into(), Act::Home, false));
+            rows.push(("Reefora Office home".into(), Act::Home, false));
         }
         let width = 248.0;
         let pos = pos2((anchor.max.x - width).max(8.0), anchor.max.y + 4.0);

@@ -56,6 +56,9 @@ pub mod paper_view;
 pub mod pivot_pane;
 pub mod printing;
 pub mod quick_analysis;
+/// The coral on this fork's app icons, shared with Writer and the Android shell.
+#[path = "../../../../crates/ui-egui/src/reefora_coral.rs"]
+pub mod reefora_coral;
 pub mod ribbon;
 pub mod selection_glide;
 pub mod tabs;
@@ -152,8 +155,8 @@ pub struct UiState {
     pub interface_scale: u16,
 }
 
-/// The app's name as people see it in the WorkSuite office suite (title, messages, About).
-pub const APP_NAME: &str = "WorkSuite Sheets";
+/// The app's name as people see it in the Reefora office suite (title, messages, About).
+pub const APP_NAME: &str = "Reefora Sheets";
 pub const INTERFACE_SCALE_MIN: u16 = 75;
 pub const INTERFACE_SCALE_MAX: u16 = 200;
 

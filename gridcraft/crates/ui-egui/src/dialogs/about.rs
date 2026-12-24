@@ -11,7 +11,7 @@ pub(super) fn about(ui: &mut egui::Ui, _d: &mut Dialog) {
         });
     });
     ui.add_space(6.0);
-    ui.label("Developed by Md. Hafijur Rahman. Part of WorkSuite.");
+    ui.label("Developed by Md. Hafijur Rahman. Part of Reefora Office.");
     ui.hyperlink_to("Source code: github.com/Hafij-BGE/work-suite", "https://github.com/Hafij-BGE/work-suite");
     ui.add_space(6.0);
     // The licence asks that its copyright notice go with every copy.
@@ -40,4 +40,5 @@ fn paint_worksuite_mark(p: &egui::Painter, r: egui::Rect) {
         let x0 = page.min.x + 4.0 * k;
         p.line_segment([pos2(x0, y), pos2(x0 + w * k, y)], Stroke::new(2.2 * k, Color32::from_rgb(0x2B, 0x5C, 0xD6)));
     }
+    crate::reefora_coral::paint(p, r, false);
 }

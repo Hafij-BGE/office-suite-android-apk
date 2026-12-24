@@ -1,11 +1,11 @@
 <p align="center">
-  <img alt="WorkSuite" src="../docs/images/worksuite/icon.svg" width="88">
+  <img alt="Reefora Office" src="../docs/images/worksuite/icon.png" width="88">
 </p>
 
-<h1 align="center">WorkSuite Sheets</h1>
+<h1 align="center">Reefora Sheets</h1>
 
 <p align="center">
-  The spreadsheet app of <a href="../README.md"><b>WorkSuite</b></a>, made by <b>Md Hafijur Rahman</b>.
+  The spreadsheet app of <a href="../README.md"><b>Reefora Office</b></a>, made by <b>Md Hafijur Rahman</b>.
 </p>
 
 Sheets opens and saves Excel workbooks (`.xlsx`) and `.csv` files, with formulas, charts and ink
