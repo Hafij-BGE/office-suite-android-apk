@@ -30,7 +30,11 @@
   <br><sub>The home screen, Writer, Slides and Sheets on a phone.</sub>
 </p>
 
-<p align="center"><img src="docs/screenshots/writer-phone.webp" width="300" alt="A document in Reefora Writer on a phone"></p>
+<p align="center">
+  <img src="docs/screenshots/writer-phone.webp" width="250" alt="Reefora Writer on a phone">
+  <img src="docs/screenshots/slides-phone.webp" width="250" alt="Reefora Slides on a phone">
+  <img src="docs/screenshots/sheets-phone.webp" width="250" alt="Reefora Sheets on a phone">
+</p>
 
 > [!NOTE]
 > Reefora Office is a **preview**: it is young, and has been tested more on a computer than on phones.
