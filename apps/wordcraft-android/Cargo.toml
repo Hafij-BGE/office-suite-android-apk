@@ -48,6 +48,8 @@ deckcraft-fonts = { path = "../../deckcraft/crates/fonts" }
 ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
 zip = { version = "3", default-features = false, features = ["deflate"] }
 cab = "0.6"
+# The checksum of a downloaded update (src/update.rs).
+sha2 = { workspace = true }
 egui = { workspace = true }
 log = { workspace = true }
 serde_json = { workspace = true }

@@ -1,7 +1,12 @@
 package io.github.hafijbge.worksuite;
 
 import android.app.NativeActivity;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInstaller;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -359,6 +364,83 @@ public class WorkSuiteActivity extends NativeActivity {
                 syncing = false;
             }
         }).start();
+    }
+
+    // ---- This app's own update ----
+
+    private static final String INSTALL_STATUS = "io.github.hafijbge.worksuite.INSTALL_STATUS";
+    private boolean installReceiver;
+
+    /**
+     * Hand a downloaded update of this app (its checksum is compared already) to Android, which shows
+     * its install screen; it takes only an APK of this app with the same signing key. The first time
+     * Android also asks to allow installs from this app.
+     */
+    public void installUpdate(String path) {
+        runOnUiThread(this::watchInstall);
+        new Thread(() -> {
+            File apk = new File(path);
+            PackageInstaller installer = getPackageManager().getPackageInstaller();
+            int id = -1;
+            try {
+                PackageInstaller.SessionParams params =
+                        new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                params.setAppPackageName(getPackageName());
+                params.setSize(apk.length());
+                id = installer.createSession(params);
+                try (PackageInstaller.Session session = installer.openSession(id)) {
+                    try (InputStream in = new FileInputStream(apk); OutputStream out = session.openWrite("base.apk", 0, apk.length())) {
+                        copy(in, out);
+                        session.fsync(out);
+                    }
+                    // Android adds the status to the intent, so it can't be immutable.
+                    int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                    Intent status = new Intent(INSTALL_STATUS).setPackage(getPackageName());
+                    session.commit(PendingIntent.getBroadcast(this, id, status, flags).getIntentSender());
+                }
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "couldn't install the update", e);
+                if (id >= 0) {
+                    try {
+                        installer.abandonSession(id);
+                    } catch (RuntimeException ignored) {
+                        // Gone already.
+                    }
+                }
+                toast("The update couldn't be installed.");
+            } finally {
+                apk.delete();
+            }
+        }).start();
+    }
+
+    private void watchInstall() {
+        if (installReceiver) {
+            return;
+        }
+        installReceiver = true;
+        BroadcastReceiver receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+                if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                    if (confirm != null) {
+                        startActivity(confirm);
+                    }
+                } else if (status != PackageInstaller.STATUS_SUCCESS && status != PackageInstaller.STATUS_FAILURE_ABORTED) {
+                    Log.w(TAG, "update: " + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+                    toast("The update couldn't be installed.");
+                }
+            }
+        };
+        // For the whole process (the activity is made once): only this app's own broadcasts.
+        IntentFilter filter = new IntentFilter(INSTALL_STATUS);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getApplicationContext().registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            getApplicationContext().registerReceiver(receiver, filter);
+        }
     }
 
     // ---- The picker's answer, and other apps' documents ----

@@ -3,6 +3,13 @@ Android, with **Reefora Writer**, **Reefora Slides** and **Reefora Sheets** as t
 
 **Preview:** expect rough edges, and please report what you find in an issue.
 
+## New in 0.10.1: the app tells you about new versions
+
+- A pop-up tells you when a new version is out, with Skip this version, Later and Update. Update
+  downloads it, checks it and opens Android's install screen. The app looks once a day, and nothing
+  downloads or installs unless you press Update.
+- What's new has a switch for the check and a Check now button.
+
 ## New in 0.10.0: new names
 
 - New names: Office Writer is now **Reefora Writer**, Office Slides is **Reefora Slides** and Office
@@ -176,7 +183,8 @@ updates again.
 
 ## Install
 
-1. Download `WorkSuite-0.9.3-android-release.apk` below, on your phone.
+1. Download `OfficeWriter-`, `OfficeSlides-` or `OfficeSheets-<version>-android-release.apk` below, on
+   your phone.
 2. Open it, and allow installing from that app when Android asks.
 
 A WorkSuite older than 0.9.3 stays installed beside the new one (it has another app id): save

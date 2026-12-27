@@ -10,9 +10,12 @@
          system file picker needs no permission. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <!-- Only for a font download the user asks for in the font bar (Google Fonts, Microsoft):
+    <!-- Only for a font download the user asks for in the font bar (Google Fonts, Microsoft) and
+         the daily look for a new version (it can be turned off):
          documents never leave the device, and the apps work without a network. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Update in the pop-up for a new version: Android's own install screen asks first. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:label="@string/app_name"

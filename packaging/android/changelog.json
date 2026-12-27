@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.10.1",
+    "date": "2026-12-27",
+    "changes": [
+      { "kind": "new", "text": "A pop-up tells you when a new version is out, with Skip this version, Later and Update. Update downloads it, checks it and opens Android's install screen. The app looks once a day, and nothing downloads or installs unless you press Update." },
+      { "kind": "new", "text": "What's new has a switch for the check and a Check now button." }
+    ]
+  },
+  {
     "version": "0.10.0",
     "date": "2026-12-24",
     "changes": [

@@ -10239,6 +10239,7 @@ dependencies = [
  "jni 0.21.1",
  "log",
  "serde_json",
+ "sha2 0.11.1",
  "ureq",
  "winit",
  "wordcraft-doc",

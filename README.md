@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/worksuite/apps.png" alt="Four phone screens of WorkSuite. The home screen in dark mode lists Writer, Slides and Sheets with an Open a file button and the credit Made by Md Hafijur Rahman. Writer shows The Open Studio Handbook with the Home tab. Slides shows the Northern Lights sample deck with its slide thumbnails. Sheets shows a household budget with budget, actual and difference columns." width="100%">
+  <img src="docs/images/worksuite/apps.png" alt="Four phone screens of Reefora Office. The home screen in dark mode lists Writer, Slides and Sheets with an Open a file button and the credit Made by Md Hafijur Rahman. Writer shows The Open Studio Handbook with the Home tab. Slides shows the Northern Lights sample deck with its slide thumbnails. Sheets shows a household budget with budget, actual and difference columns." width="100%">
   <br><sub>The home screen, Writer, Slides and Sheets on a phone.</sub>
 </p>
 
@@ -61,8 +61,9 @@ them; each keeps its files open while another one shows.
   writes back to the original.
 - **Back works as expected.** It closes a menu, a dialog or the File view first, then returns to
   the home screen.
-- **Offline and private.** Reefora Office has no network permission at all: it cannot send anything
-  anywhere, and the file picker shows only the files on your device.
+- **Offline and private.** Your documents never leave the device, and the file picker shows only the
+  files on it. The network is used for two things: fonts you ask to download, and a look once a day for a
+  new version (and its download when you press Update), which you can turn off under What's new.
 
 <p align="center">
   <img src="docs/images/worksuite/stylus-draw.png" alt="Writer on a tablet with the Draw tab open: Select, Lasso, Eraser, Pen, Pencil and Highlighter tools, Add Pen, Ink to Shape, Drawing Canvas and Ink Replay, over The Open Studio Handbook." width="80%">
@@ -71,15 +72,16 @@ them; each keeps its files open while another one shows.
 
 ## Install
 
-1. On your phone or tablet, open the [latest release](https://github.com/Hafij-BGE/work-suite/releases/latest)
-   and download `WorkSuite-<version>-android-release.apk`.
+1. On your phone or tablet, open the [newest release](https://github.com/Hafij-BGE/office-suite-android-apk/releases)
+   and download the apps you want: `OfficeWriter-`, `OfficeSlides-` or
+   `OfficeSheets-<version>-android-release.apk`.
 2. Open the downloaded file, and allow installing apps from your browser or file manager when
    Android asks.
 
 Needs Android 8 or later on a 64-bit ARM device (nearly every phone and tablet from the last
 several years).
 
-**Two WorkSuite icons after installing 0.9.3?** Versions before 0.9.3 used another app id, so the
+**Two icons after installing 0.9.3?** Versions before 0.9.3 used another app id, so the
 new one installs beside them. Save your documents in the old one, then uninstall it; your documents
 in Downloads, Documents and other folders are not touched. From 0.9.3 on, new versions install as
 updates.

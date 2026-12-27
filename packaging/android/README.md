@@ -7,8 +7,8 @@ is `apps/wordcraft-android` (`suite.rs`) in a `NativeActivity`; a small Java act
 (`app/src/main/java/…/WorkSuiteActivity.java`) adds what only Java can reach: Android's file picker and
 "Open with". The icon is in `app/src/main/res`.
 
-Made by Md Hafijur Rahman. The app works offline: it asks for no network permission, and its file
-picker shows only files on the device.
+Made by Md Hafijur Rahman. The app works offline; the network is used only for fonts the user
+asks for and the daily look for a new version (`update.rs`). Its file picker shows only files on the device.
 
 Back closes what is open (a menu, a dialog, the File view over a document, a slide show), then goes
 to the home screen, then puts the app in the background. The app draws edge to edge and keeps its
@@ -70,7 +70,7 @@ rustup target add aarch64-linux-android      # and x86_64-linux-android for the 
 cargo install cargo-ndk
 export ANDROID_NDK_HOME=/path/to/android-ndk ANDROID_HOME=/path/to/android-sdk
 packaging/android/build.sh                   # or: build.sh release
-adb install dist/release/WorkSuite-*-android-debug.apk
+adb install dist/release/OfficeWriter-*-android-debug.apk
 ```
 
 The app's version is in [`VERSION`](VERSION), apart from the crates' own versions.

@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use egui::{Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
 
 use crate::suite::AppKind;
+use crate::update::Updates;
 
 const CHANGELOG: &str = include_str!("../../../packaging/android/changelog.json");
 /// How many releases the list shows: the installed one and the three before it.
@@ -117,7 +118,7 @@ fn long_date(iso: &str) -> String {
     iso.to_string()
 }
 
-fn now_secs() -> u64 {
+pub(crate) fn now_secs() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
@@ -180,8 +181,9 @@ impl WhatsNew {
         self.first_run.and_then(|t| now.checked_sub(t)).is_some_and(|age| age < NEW_FOR)
     }
 
-    /// Draws the sheet over the app while it is open. `only`: the app of a single-app build.
-    pub fn ui(&mut self, ctx: &egui::Context, only: Option<AppKind>, accent: Color32, dark: bool) {
+    /// Draws the sheet over the app while it is open. `only`: the app of a single-app build;
+    /// `updates`: the update check, whose switch and Check now are at the foot of the list.
+    pub fn ui(&mut self, ctx: &egui::Context, only: Option<AppKind>, updates: &mut Updates, accent: Color32, dark: bool) {
         if !self.open {
             return;
         }
@@ -215,6 +217,8 @@ impl WhatsNew {
                     release_card(ui, release, open, i == 0, i == 0 && tagged, accent, &ink);
                     ui.add_space(10.0);
                 }
+                updates.settings(ui, accent, &ink);
+                ui.add_space(6.0);
             });
             ui.add_space(4.0);
             let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::click());
@@ -223,25 +227,26 @@ impl WhatsNew {
             ui.painter().text(r.center(), Align2::CENTER_CENTER, "Got it", FontId::proportional(16.0), Color32::WHITE);
             close | resp.clicked()
         });
-        if modal.inner || modal.should_close() {
+        // A new version that Check now found shows in its own pop-up.
+        if modal.inner || modal.should_close() || updates.found_now() {
             self.open = false;
             ctx.request_repaint();
         }
     }
 }
 
-struct Ink {
-    dark: bool,
-    sheet: Color32,
-    card: Color32,
-    text: Color32,
-    dim: Color32,
-    line: Color32,
-    press: Color32,
+pub struct Ink {
+    pub(crate) dark: bool,
+    pub(crate) sheet: Color32,
+    pub(crate) card: Color32,
+    pub(crate) text: Color32,
+    pub(crate) dim: Color32,
+    pub(crate) line: Color32,
+    pub(crate) press: Color32,
 }
 
 impl Ink {
-    fn of(dark: bool) -> Ink {
+    pub(crate) fn of(dark: bool) -> Ink {
         if dark {
             Ink {
                 dark,

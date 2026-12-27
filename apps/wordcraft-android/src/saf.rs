@@ -42,6 +42,11 @@ impl Saf {
         self.call_with_string("pickSave", name)
     }
 
+    /// Open Android's install screen for this app's update, a checked APK (deleted once handed over).
+    pub fn install(&self, apk: &str) -> bool {
+        self.call_with_string("installUpdate", apk)
+    }
+
     /// The picker's answer once it has one: `Some("")` when cancelled, else the path to use.
     pub fn take_result(&self) -> Option<String> {
         self.call_for_string("takeResult")

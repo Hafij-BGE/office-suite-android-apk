@@ -252,6 +252,8 @@ pub struct Suite {
     simple_on_tablet: bool,
     /// What changed in the last releases (src/whatsnew.rs).
     pub whatsnew: crate::whatsnew::WhatsNew,
+    /// The check for a newer version and its pop-up (src/update.rs).
+    pub updates: crate::update::Updates,
 }
 
 /// The process-wide font database is built (bundled fonts, then the user's own) on a thread of
@@ -289,6 +291,7 @@ impl Suite {
         let fontbar_off = paths.writer_prefs.as_ref().and_then(|p| p.parent()).map(|d| d.join("font-notice-off"));
         let simple_file = Self::simple_file_of(&paths);
         let seen_file = paths.writer_prefs.as_ref().and_then(|p| p.parent()).map(|d| d.join("whatsnew.json"));
+        let update_file = paths.writer_prefs.as_ref().and_then(|p| p.parent()).map(|d| d.join("update.json"));
         Suite {
             active: None,
             settling: false,
@@ -315,6 +318,7 @@ impl Suite {
             resume_written: None,
             simple_on_tablet: simple_file.as_ref().is_some_and(|f| f.exists()),
             whatsnew: crate::whatsnew::WhatsNew::new(seen_file, VERSION.trim()),
+            updates: crate::update::Updates::new(update_file, VERSION.trim(), LOCKED_APP),
         }
     }
 
@@ -708,6 +712,10 @@ impl Suite {
             self.whatsnew.open = false;
             return;
         }
+        if self.updates.showing {
+            self.updates.later();
+            return;
+        }
         match self.active {
             None => self.leave = true,
             Some(kind) if self.back_closes(ctx, kind) => {
@@ -753,7 +761,7 @@ impl Suite {
             Some(AppKind::Writer) => {
                 let tapped = self.writer.as_mut().is_some_and(|w| w.logic(ctx));
                 // Reading: a tap on the page selects or follows a link, but brings no keyboard.
-                std::mem::take(&mut self.want_keyboard) || (tapped && !self.phone.reading && !self.whatsnew.open)
+                std::mem::take(&mut self.want_keyboard) || (tapped && !self.phone.reading && !self.whatsnew.open && !self.updates.showing)
             }
             Some(AppKind::Slides) => {
                 if let Some(s) = &mut self.slides {
@@ -795,7 +803,8 @@ impl Suite {
             let pal = Palette::home(ctx.theme() == egui::Theme::Dark);
             self.paint_chrome(&ctx, pal.bg, pal.dark);
             self.home(ui);
-            self.whatsnew.ui(&ctx, LOCKED_APP, pal.accent, pal.dark);
+            self.whatsnew.ui(&ctx, LOCKED_APP, &mut self.updates, pal.accent, pal.dark);
+            self.updates.ui(&ctx, self.whatsnew.open, pal.accent, pal.dark);
             return;
         };
         // The bar follows the app's own light or dark look.
@@ -872,7 +881,10 @@ impl Suite {
                 self.act(&ctx, active, act);
             }
         }
-        self.whatsnew.ui(&ctx, LOCKED_APP, active.color(), bar.dark);
+        self.whatsnew.ui(&ctx, LOCKED_APP, &mut self.updates, active.color(), bar.dark);
+        // Not over a menu, a dialog or What's new: once those are closed.
+        let wait = self.whatsnew.open || self.back_closes(&ctx, active);
+        self.updates.ui(&ctx, wait, active.color(), bar.dark);
     }
 
     /// Which of the active app's own bars show: on a phone the suite draws its own instead of
@@ -1293,7 +1305,7 @@ impl Palette {
 }
 
 /// "Works offline": nothing needs the network, and documents never leave the device (only a font
-/// download asked for in the font bar uses it).
+/// download asked for in the font bar and the check for a new version use it).
 fn offline_badge(ui: &mut egui::Ui, pal: &Palette) {
     let text = "Works offline · your files stay on this device";
     let galley = ui.painter().layout_no_wrap(text.to_string(), egui::FontId::proportional(12.5), pal.text);

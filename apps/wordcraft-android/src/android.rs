@@ -116,6 +116,12 @@ impl eframe::App for App {
             self.android.show_soft_input(true);
         }
         self.files(ctx);
+        self.suite.updates.daily(ctx);
+        if let Some(apk) = self.suite.updates.take_ready()
+            && let Some(saf) = &self.saf
+        {
+            saf.install(&apk.to_string_lossy());
+        }
     }
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         self.suite.set_insets(self.saf.as_ref().and_then(|s| s.insets()));
